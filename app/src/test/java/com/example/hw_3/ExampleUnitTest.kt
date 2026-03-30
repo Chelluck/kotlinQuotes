@@ -1,4 +1,4 @@
-package com.example.kotlinquotes
+package com.example.hw_3
 
 import org.junit.Test
 
