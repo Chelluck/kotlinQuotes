@@ -19,6 +19,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "kotlinQuotes"
+rootProject.name = "hw-3"
 include(":app")
  
