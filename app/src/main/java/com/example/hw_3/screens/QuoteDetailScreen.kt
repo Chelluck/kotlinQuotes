@@ -18,8 +18,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
-import com.example.hw_3.data.Quote
-import com.example.hw_3.viewmodel.QuoteViewModel
+import com.example.hw_3.data.LocalQuote
 import com.example.hw_3.ui.theme.QuotePrimary
 import com.example.hw_3.ui.theme.QuoteSecondary
 import com.example.hw_3.ui.theme.QuoteTertiary
@@ -29,11 +28,8 @@ import com.example.hw_3.ui.theme.QuoteTertiary
 fun QuoteDetailScreen(
     quoteId: Int,
     navController: NavHostController,
-    viewModel: QuoteViewModel
+    quote: LocalQuote?
 ) {
-    val quotes by viewModel.quotes.collectAsState()
-    val quote = quotes.find { it.id == quoteId }
-
     Scaffold(
         topBar = {
             TopAppBar(
@@ -99,15 +95,10 @@ fun QuoteDetailScreen(
 
 @Composable
 fun QuoteDetailContent(
-    quote: Quote,
+    quote: LocalQuote,
     modifier: Modifier = Modifier
 ) {
-    // Цвет акцента
-    val accentColor = when (quote.id % 3) {
-        0 -> QuotePrimary
-        1 -> QuoteSecondary
-        else -> QuoteTertiary
-    }
+    val accentColor = QuotePrimary
 
     Column(
         modifier = modifier
@@ -124,7 +115,7 @@ fun QuoteDetailContent(
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Декоративный элемент сверху
+        // Декоративная полоска
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -187,7 +178,7 @@ fun QuoteDetailContent(
                     color = accentColor.copy(alpha = 0.3f)
                 )
 
-                // Контекст (сезон/эпизод)
+                // Контекст
                 Text(
                     text = "📖 КОНТЕКСТ",
                     fontSize = 12.sp,
@@ -267,7 +258,7 @@ fun QuoteDetailContent(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // Декоративный элемент снизу
+        // Декоративная полоска снизу
         Box(
             modifier = Modifier
                 .fillMaxWidth()

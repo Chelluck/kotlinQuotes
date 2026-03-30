@@ -1,21 +1,27 @@
-package com.example.hw_3.api
+package com.example.hw_3
 
+import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import java.util.concurrent.TimeUnit
 
 object RetrofitClient {
-    // Используем Official Joke API (позже заменишь на API Атаки Титанов)
-    private const val BASE_URL = "https://official-joke-api.appspot.com/"
+    private const val BASE_URL = "https://aot-api.vercel.app/"
 
-    private val retrofit: Retrofit by lazy {
-        Retrofit.Builder()
-            .baseUrl(BASE_URL)
-            .client(OkHttpClientProvider.client)
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
-    }
+    private val client = OkHttpClient.Builder()
+        .addInterceptor(HttpLoggingInterceptor().apply {
+            level = HttpLoggingInterceptor.Level.BODY
+        })
+        .connectTimeout(30, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
+        .build()
 
-    val quoteApiService: QuoteApiService by lazy {
-        retrofit.create(QuoteApiService::class.java)
-    }
+    private val retrofit = Retrofit.Builder()
+        .baseUrl(BASE_URL)
+        .client(client)
+        .addConverterFactory(GsonConverterFactory.create())
+        .build()
+
+    val quoteApiService: QuoteApiService = retrofit.create(QuoteApiService::class.java)
 }

@@ -2,35 +2,61 @@ package com.example.hw_3.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.hw_3.data.MockData
-import com.example.hw_3.data.Quote
-import kotlinx.coroutines.delay
+import com.example.hw_3.data.LocalQuote
+import com.example.hw_3.RetrofitClient
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class QuoteViewModel : ViewModel() {
-    private val _quotes = MutableStateFlow<List<Quote>>(emptyList())
-    val quotes: StateFlow<List<Quote>> = _quotes.asStateFlow()
+sealed class QuoteUiState {
+    object Loading : QuoteUiState()
+    data class Success(val quotes: List<LocalQuote>) : QuoteUiState()
+    data class Error(val message: String) : QuoteUiState()
+}
 
-    private val _isLoading = MutableStateFlow(false)
-    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+class QuoteViewModel : ViewModel() {
+
+    private val _uiState = MutableStateFlow<QuoteUiState>(QuoteUiState.Loading)
+    val uiState: StateFlow<QuoteUiState> = _uiState
 
     init {
-        loadMockQuotes()
+        loadQuotesFromNetwork()
     }
 
-    private fun loadMockQuotes() {
+    fun loadQuotesFromNetwork(count: Int = 10) {
         viewModelScope.launch {
-            _isLoading.value = true
-            delay(500)
-            _quotes.value = MockData.quotes
-            _isLoading.value = false
+            _uiState.value = QuoteUiState.Loading
+            val quotes = mutableListOf<LocalQuote>()
+
+            repeat(count) { index ->
+                try {
+                    val response = RetrofitClient.quoteApiService.getRandomQuote()
+                    if (response.isSuccessful) {
+                        val body = response.body()
+                        if (body != null) {
+                            quotes.add(
+                                LocalQuote(
+                                    id = index,
+                                    quote = body.quote,
+                                    author = body.author
+                                )
+                            )
+                        }
+                    }
+                } catch (e: Exception) {
+                    // пропускаем ошибку
+                }
+            }
+
+            if (quotes.isNotEmpty()) {
+                _uiState.value = QuoteUiState.Success(quotes)
+            } else {
+                _uiState.value = QuoteUiState.Error("Не удалось загрузить цитаты")
+            }
         }
     }
 
-    fun getQuoteById(id: Int): Quote? {
-        return _quotes.value.find { it.id == id }
+    fun retry() {
+        loadQuotesFromNetwork()
     }
 }

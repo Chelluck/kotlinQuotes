@@ -8,6 +8,7 @@ import androidx.navigation.navArgument
 import com.example.hw_3.screens.QuotesScreen
 import com.example.hw_3.screens.QuoteDetailScreen
 import com.example.hw_3.viewmodel.QuoteViewModel
+import com.example.hw_3.viewmodel.QuoteUiState
 
 @Composable
 fun NavigationGraph(
@@ -33,15 +34,24 @@ fun NavigationGraph(
             Screen3()
         }
         composable(
-            route = Routes.QuoteDetail.route,
+            route = "detail/{quoteId}",
             arguments = listOf(navArgument("quoteId") { type = androidx.navigation.NavType.IntType })
         ) { backStackEntry ->
             onBottomBarVisibilityChanged(false)
             val quoteId = backStackEntry.arguments?.getInt("quoteId") ?: 0
+
+            // Получаем цитату из состояния ViewModel
+            val uiState = quoteViewModel.uiState.value
+            val quote = if (uiState is QuoteUiState.Success) {
+                uiState.quotes.find { it.id == quoteId }
+            } else {
+                null
+            }
+
             QuoteDetailScreen(
                 quoteId = quoteId,
                 navController = navController,
-                viewModel = quoteViewModel
+                quote = quote
             )
         }
     }
