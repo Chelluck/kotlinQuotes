@@ -16,7 +16,9 @@ import com.example.hw_3.ui.theme.Hw3Theme
 import com.example.hw_3.viewmodel.QuoteViewModel
 import com.example.hw_3.viewmodel.FavoritesViewModel
 import com.example.hw_3.viewmodel.SettingsViewModel
+import com.example.hw_3.viewmodel.ProfileViewModel
 import com.example.hw_3.data.PreferencesManager
+import com.example.hw_3.data.ProfileDataStore
 import com.example.hw_3.data.database.FavoriteDatabase
 
 class MainActivity : ComponentActivity() {
@@ -38,9 +40,9 @@ fun MainApp(
 ) {
     val navController = rememberNavController()
     var buttonsVisible by remember { mutableStateOf(true) }
-    var showBadge by remember { mutableStateOf(false) }
 
     val preferencesManager = PreferencesManager(appApplication)
+    val profileDataStore = ProfileDataStore(appApplication)
     val favoriteDao = FavoriteDatabase.getInstance(appApplication).favoriteDao()
 
     val quoteViewModel: QuoteViewModel = viewModel(
@@ -52,13 +54,16 @@ fun MainApp(
     val settingsViewModel: SettingsViewModel = viewModel(
         factory = SettingsViewModel.Factory(preferencesManager)
     )
+    val profileViewModel: ProfileViewModel = viewModel(
+        factory = ProfileViewModel.Factory(profileDataStore)
+    )
 
     Scaffold(
         bottomBar = {
             if (buttonsVisible) {
                 BottomBar(
                     navController = navController,
-                    showBadge = showBadge,
+                    showBadge = settingsViewModel.authorFilter.value.isNotBlank(),
                     modifier = Modifier
                 )
             }
@@ -77,7 +82,7 @@ fun MainApp(
                 quoteViewModel = quoteViewModel,
                 favoritesViewModel = favoritesViewModel,
                 settingsViewModel = settingsViewModel,
-                onFilterApplied = { showBadge = true }
+                profileViewModel = profileViewModel
             )
         }
     }

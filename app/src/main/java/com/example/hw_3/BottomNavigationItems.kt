@@ -3,7 +3,7 @@ package com.example.hw_3
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FormatQuote
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.ui.graphics.vector.ImageVector
 
 sealed class BottomNavigationItems(
@@ -21,9 +21,9 @@ sealed class BottomNavigationItems(
         title = "Избранное",
         icon = Icons.Filled.Favorite
     )
-    object Settings : BottomNavigationItems(
-        route = "settings",
-        title = "Настройки",
-        icon = Icons.Filled.Settings
+    object Profile : BottomNavigationItems(
+        route = "profile",
+        title = "Профиль",
+        icon = Icons.Filled.Person
     )
 }

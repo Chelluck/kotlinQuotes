@@ -9,9 +9,12 @@ import com.example.hw_3.screens.QuotesScreen
 import com.example.hw_3.screens.QuoteDetailScreen
 import com.example.hw_3.screens.SettingsScreen
 import com.example.hw_3.screens.FavoritesScreen
+import com.example.hw_3.screens.ProfileScreen
+import com.example.hw_3.screens.ProfileEditScreen
 import com.example.hw_3.viewmodel.QuoteViewModel
 import com.example.hw_3.viewmodel.FavoritesViewModel
 import com.example.hw_3.viewmodel.SettingsViewModel
+import com.example.hw_3.viewmodel.ProfileViewModel
 import com.example.hw_3.viewmodel.QuoteUiState
 import com.example.hw_3.data.LocalQuote
 
@@ -22,7 +25,7 @@ fun NavigationGraph(
     quoteViewModel: QuoteViewModel,
     favoritesViewModel: FavoritesViewModel,
     settingsViewModel: SettingsViewModel,
-    onFilterApplied: () -> Unit
+    profileViewModel: ProfileViewModel
 ) {
     NavHost(navController, startDestination = Routes.Welcome.route) {
         composable(Routes.Welcome.route) {
@@ -40,12 +43,25 @@ fun NavigationGraph(
                 viewModel = favoritesViewModel
             )
         }
+        composable(Routes.Profile.route) {
+            onBottomBarVisibilityChanged(true)
+            ProfileScreen(
+                navController = navController,
+                viewModel = profileViewModel
+            )
+        }
+        composable(Routes.ProfileEdit.route) {
+            onBottomBarVisibilityChanged(false)
+            ProfileEditScreen(
+                navController = navController,
+                viewModel = profileViewModel
+            )
+        }
         composable(Routes.Settings.route) {
             onBottomBarVisibilityChanged(true)
             SettingsScreen(
                 navController = navController,
-                viewModel = settingsViewModel,
-                onFilterApplied = onFilterApplied
+                viewModel = settingsViewModel
             )
         }
         composable(
@@ -63,11 +79,12 @@ fun NavigationGraph(
             }
 
             if (quote == null) {
-                quote = favoritesViewModel.favorites.value.find { it.id == quoteId }?.let {
-                    LocalQuote(
-                        id = it.id,
-                        quote = it.quote,
-                        author = it.author
+                val favorite = favoritesViewModel.favorites.value.find { it.id == quoteId }
+                if (favorite != null) {
+                    quote = LocalQuote(
+                        id = favorite.id,
+                        quote = favorite.quote,
+                        author = favorite.author
                     )
                 }
             }

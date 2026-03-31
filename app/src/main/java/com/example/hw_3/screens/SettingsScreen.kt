@@ -10,8 +10,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
-import com.example.hw_3.Routes
 import com.example.hw_3.viewmodel.SettingsViewModel
 import com.example.hw_3.ui.theme.QuotePrimary
 
@@ -19,8 +19,7 @@ import com.example.hw_3.ui.theme.QuotePrimary
 @Composable
 fun SettingsScreen(
     navController: NavHostController,
-    viewModel: SettingsViewModel,
-    onFilterApplied: () -> Unit
+    viewModel: SettingsViewModel
 ) {
     var authorText by remember { mutableStateOf(viewModel.authorFilter.value) }
 
@@ -60,10 +59,7 @@ fun SettingsScreen(
             Button(
                 onClick = {
                     viewModel.saveAuthorFilter(authorText)
-                    onFilterApplied()
-                    navController.navigate(Routes.Quotes.route) {
-                        popUpTo(Routes.Quotes.route) { inclusive = true }
-                    }
+                    navController.popBackStack()
                 },
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = QuotePrimary)

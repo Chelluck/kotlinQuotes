@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
+import com.example.hw_3.cache.SettingsCache
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -18,7 +19,7 @@ fun BottomBar(
     val screens = listOf(
         BottomNavigationItems.Quotes,
         BottomNavigationItems.Favorites,
-        BottomNavigationItems.Settings
+        BottomNavigationItems.Profile
     )
 
     NavigationBar(
@@ -32,7 +33,7 @@ fun BottomBar(
             NavigationBarItem(
                 label = { Text(text = screen.title!!) },
                 icon = {
-                    if (screen == BottomNavigationItems.Settings && showBadge) {
+                    if (screen == BottomNavigationItems.Profile && showBadge) {
                         Badge(
                             containerColor = Color.Red,
                             contentColor = Color.White
