@@ -1,4 +1,4 @@
-package com.example.kotlinquotes.ui.theme
+package com.example.hw_3.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
